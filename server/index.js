@@ -57,7 +57,7 @@ app.post('/api/secrets/:id/reveal', limit(20), async (req, res) => {
   }
   // Atomic claim: of two simultaneous clicks on the last view, only one matches.
   const claimed = await Secret.findOneAndUpdate(
-    live(found._id), { $inc: { viewsLeft: -1 } }, { new: true });
+    live(found._id), { $inc: { viewsLeft: -1 } }, { returnDocument: 'after' });
   if (!claimed) return gone(res);
   if (claimed.viewsLeft === 0) await Secret.deleteOne({ _id: claimed._id });
   res.json({ text, viewsLeft: claimed.viewsLeft });
