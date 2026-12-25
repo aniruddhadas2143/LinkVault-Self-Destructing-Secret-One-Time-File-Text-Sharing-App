@@ -10,7 +10,7 @@ const TTLS = [300, 3600, 86400, 604800]; // seconds
 const app = express();
 app.set('trust proxy', 1); // Render/Railway sit behind a proxy
 app.use(cors({ origin: process.env.CLIENT_URL }));
-app.use(express.json({ limit: '3mb' }));
+app.use(express.json({ limit: '15mb' }));
 app.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
 const limit = (max) => rateLimit({
@@ -24,7 +24,7 @@ const gone = (res) => res.status(404).json({ error: 'This secret expired, was al
 
 app.post('/api/secrets', limit(30), async (req, res) => {
   const { text, ttl, maxViews = 1, passphrase = '' } = req.body || {};
-  if (typeof text !== 'string' || !text || text.length > 2900000 || !TTLS.includes(ttl) ||
+  if (typeof text !== 'string' || !text || text.length > 14100000 || !TTLS.includes(ttl) ||
       !Number.isInteger(maxViews) || maxViews < 1 || maxViews > 100 ||
       typeof passphrase !== 'string' || passphrase.length > 200) {
     return res.status(400).json({ error: 'Invalid input. Text or file is too large.' });
@@ -41,7 +41,7 @@ app.post('/api/secrets', limit(30), async (req, res) => {
 
 // Metadata only: safe for link-preview bots, consumes nothing.
 app.get('/api/secrets/:id', limit(100), async (req, res) => {
-  const s = await Secret.findOne(live(req.params.id));
+  const s = await Secret.findOne(live(req.params.id)).select('hasPassphrase viewsLeft expiresAt');
   if (!s) return gone(res);
   res.json({ hasPassphrase: s.hasPassphrase, viewsLeft: s.viewsLeft, expiresAt: s.expiresAt });
 });
@@ -57,7 +57,7 @@ app.post('/api/secrets/:id/reveal', limit(20), async (req, res) => {
   }
   // Atomic claim: of two simultaneous clicks on the last view, only one matches.
   const claimed = await Secret.findOneAndUpdate(
-    live(found._id), { $inc: { viewsLeft: -1 } }, { returnDocument: 'after' });
+    live(found._id), { $inc: { viewsLeft: -1 } }, { returnDocument: 'after', projection: { viewsLeft: 1 } });
   if (!claimed) return gone(res);
   if (claimed.viewsLeft === 0) await Secret.deleteOne({ _id: claimed._id });
   res.json({ text, viewsLeft: claimed.viewsLeft });

@@ -49,11 +49,11 @@ export default function Create() {
           <button type="button" className="quiet" onClick={() => setFile(null)}>Remove file</button>
         </>
       ) : (
-        <input type="file" aria-label="Attach a file (up to 2 MB)" onChange={async (e) => {
+        <input type="file" aria-label="Attach a file (up to 10 MB)" onChange={async (e) => {
           const picked = e.target.files[0];
           if (!picked) return;
           setError('');
-          if (picked.size > 2 * 1024 * 1024) return setError('Choose a file under 2 MB.');
+          if (picked.size > 10 * 1024 * 1024) return setError('Choose a file under 10 MB.');
           try {
             const text = new TextDecoder('utf-8', { fatal: true }).decode(await picked.arrayBuffer());
             if (!text.includes('\0') && text.length <= 50000) return set('text', text);
