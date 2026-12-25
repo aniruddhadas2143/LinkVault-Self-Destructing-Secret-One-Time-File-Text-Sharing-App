@@ -1,3 +1,2 @@
-{"name":"linkvault-client","type":"module","scripts":{"dev":"vite","build":"vite build"},
-"dependencies":{"qrcode.react":"^4.2.0","react":"^19.0.0","react-dom":"^19.0.0","react-router-dom":"^7.1.0"},
-"devDependencies":{"@vitejs/plugin-react":"^4.3.4","vite":"^6.0.0"}}
+{"name":"linkvault-server","type":"module","scripts":{"dev":"node --watch --env-file=.env index.js","start":"node index.js"},
+"dependencies":{"cors":"^2.8.5","express":"^5.1.0","express-rate-limit":"^7.5.0","mongoose":"^8.9.0"},"engines":{"node":">=20.6"}}
